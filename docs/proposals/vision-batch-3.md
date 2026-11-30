@@ -318,7 +318,7 @@ All 12 decisions were walked through and locked by Joe on 2026-11-25.
 
 **D10. Seed string unchanged, including Complex hashed as `"advanced"`.** One new five on the deploy day for anyone not in a frozen run. Say go before that deploy, same as always.
 
-**D11. Compact cards, PR B (with Canvas mockup first).** Before coding PR B, present 2 or 3 interactive 375px layout options in a Cursor Canvas for Joe to pick the exact look. While `started && !finished` (paused counts), each card shows name, reps, the pattern line, the 2-bell badge if it has one, and Swap. Figures, cue, and grip open on a tap of the card and close on a second tap. Cards toggle independently. Swap does not toggle the card. When the workout finishes, cards are full again. Collapsing the canvases while the clock runs is also the right shape for the open battery note. It does not close that punchlist item. That still wants a gym session.
+**D11. Compact cards, PR B (Option C, pill-action card).** Joe picked Option C from the 375px mockup on 2026-11-30. While `started && !finished` (paused stays compact), each card is a disclosure: a chevron beside the movement name, the pattern and the 2-bell badge under the title, and reps stacked above a bordered Swap chip on the right. Figures, cue, and grip are not mounted while the card is collapsed. A tap of the card opens them and a second tap closes them. Cards toggle independently. Swap does not toggle the card. Before START and after the workout finishes, cards render full, the same as before this PR. Finish and Reset clear which cards were open, so the next START begins with all five collapsed. Collapsing the canvases while the clock runs is also the right shape for the open battery note. It does not close that punchlist item. That still wants a gym session.
 
 **D12. No new movements in this batch.** Complex push stays two deep on purpose. Recency will alternate `clean_press` and `bottoms_up_press` across consecutive Complex days. If that alternation feels too small in the gym, the fix is a later ingestion, not a picker special case.
 
@@ -363,5 +363,6 @@ Phone, after each PR, at 375px wide and at a normal phone width. The picker PR: 
 
 ## Changelog
 
+- **v1.1 (2026-11-30)** — Joe picked Option C (pill-action card) for D11. PR B implements that layout.
 - **v1.0 (2026-11-25)** — Joe walked through and locked D1–D12: all plan defaults confirmed, with D6 capped at 7 calendar days (sessions older than a week do not trigger recency exclusion) and D11 adding a 375px interactive Canvas mockup before PR B code starts. Awaiting explicit go-ahead to build PR A.
 - **v0.1** — Plan for approval. Counts and the 4,000-date miss rates taken from `origin/main` at `8fb0c04`. No repo edits.

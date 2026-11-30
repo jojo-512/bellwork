@@ -4,20 +4,28 @@ Where we left off. Any agent (Cursor or Claude) updates this file at the end of 
 
 ## Next
 
-0. **Vision Batch 3 PR A (workout picker) is up for review.** Joe locked v1.0 of the plan (D1–D12) and approved building PR A on [PR #22](https://github.com/jojo-512/bellwork/pull/22) (`cursor/batch-3-workout-picker-3e31`). Slot template (hinge, knee, push, pull, core) with three-pass fallback, `carry_march` group, 7-day recency + `exerciseIds`, swap-in-slot + `bellwork-swap-counts`, and `scripts/sim-circuit.mjs`. Do not merge until Joe approves on his phone. Plan: [proposals/vision-batch-3.md](./proposals/vision-batch-3.md).
-1. **Vision Batch 3 PR B (compact in-workout cards).** Next after PR A review; starts with 2–3 interactive 375px layout options in a Cursor Canvas for Joe to pick (D11).
-2. **For Joe: thruster and lateral lunge + press.** Both still tip the forearm back about 16 degrees on the way down. Decide whether that fix rides with the next review or waits. The approved overhead press is the form to match.
-3. **Battery and heat.** Still the open item in [punchlist.md](./punchlist.md). Needs a real gym session with the rig figures on screen, including time in the Library.
-4. Keep dropping gym bugs into [punchlist.md](./punchlist.md).
+0. **Vision Batch 4 (13-week dot grid).** Vision Batch 3 ([PR #22](https://github.com/jojo-512/bellwork/pull/22) picker + [PR #23](https://github.com/jojo-512/bellwork/pull/23) compact in-workout cards) is shipped to `main`. Next roadmap batch in [vision-roadmap.md](./vision-roadmap.md) is the 13-week dot grid.
+1. **For Joe: thruster and lateral lunge + press.** Both still tip the forearm back about 16 degrees on the way down. Decide whether that fix rides with the next review or waits. The approved overhead press is the form to match.
+2. **Battery and heat.** Still the open item in [punchlist.md](./punchlist.md). Needs a real gym session with the rig figures on screen, including time in the Library. Compact cards unmount those canvases while the clock runs; that does not close this item.
+3. Keep dropping gym bugs into [punchlist.md](./punchlist.md).
 
-## Last session (2026-11-25, Cursor — Vision Batch 3 PR A: workout picker)
+## Last session (2026-11-30, Cursor — Vision Batch 3 PR B: compact cards)
+
+- [PR #22](https://github.com/jojo-512/bellwork/pull/22) (workout picker) merged to `main` at `ecc7f04`. This branch starts there. Picker logic, `movements.js`, `rig.js`, `blocks.js`, and the Library view were not changed.
+- Joe picked Option C (pill-action card). While the clock is in progress, including paused, each card is a header only: disclosure chevron, name, pattern, 2-bell badge, reps, and a bordered Swap chip. Figures, cue, and grip mount only on the cards that are open. A tap toggles that card. Swap does not. Finish and Reset clear the open set, so the next START begins with all five collapsed. Before START and after Finish, cards are the full layout from before this PR.
+- Added `vercel.json` (`{ "outputDirectory": "." }`) so Cursor App publishing serves the repo root alongside GitHub Pages.
+- `npm run check` and `node scripts/sim-circuit.mjs` still pass. `npm run build` refreshed `index.html`. `contact.html` rebuilt to the same bytes, because the contact sheet does not render workout cards.
+- Phone smoke at 375×812 and 390×844, zero console errors. Pre-start is the full cards (10 canvases). START collapses all five and mounts 0 canvases. `Overhead tricep extension` and `Gorilla row + sumo deadlift` stay clear of the reps and the Swap chip. Swap on a collapsed card changes the movement and stays collapsed. Opening one card mounts its figures, cue, and grip; the other four stay collapsed. Swap on an open card does not close it. A second tap returns to 0 canvases. Pause stays compact. Finish restores the five full cards. Library still says 58 movements, with the side/front toggle.
+- Opened [PR #23](https://github.com/jojo-512/bellwork/pull/23) on `cursor/compact-in-workout-cards-1403`. Joe tested the live preview and gave the go-ahead to merge and deploy to `main`.
+
+## Earlier (2026-11-25, Cursor — Vision Batch 3 PR A: workout picker)
 
 - Built PR A (D1–D10, D12) on `cursor/batch-3-workout-picker-3e31` off `origin/main` (`8fb0c04`). `rig.js` and `blocks.js` were not touched; PR B (compact cards) is not in this branch.
 - **Slots, fallback, order, `carry_march`:** `buildCircuit` guarantees one movement per slot (`hinge`, `knee`, `push`, `pull`, `core`, with Carry in `core`) whenever every slot has an in-filter candidate, and falls back to the three-pass walk inside the focus chip otherwise. Cards sort by slot then `PATTERN_ORDER`. Seed string stays byte-for-byte (`Complex` still hashes as `"advanced"`). The five carries and marches (`suitcase_march`, `racked_march`, `halo_march`, `clean_carry`, `snatch_oh_carry`) now share `variantGroup: "carry_march"`, enforced by `check.mjs` and documented in `INGEST.md`.
 - **Recency + `exerciseIds`:** excludes the single latest logged session dated strictly before `today` only when within the last 7 calendar days (`1 <= daysBetween(entry.date, today) <= 7`, non-empty exercises, partials count, today ignored). Resolves `exerciseIds` when present and falls back to `exercises` names for older logs; newly saved sessions write `exerciseIds` alongside `exercises`. 1-deep slots and short pools relax recency rather than dropping a slot or violating `variantGroup`.
 - **Swap-in-slot + weights:** `pickSwap` stays in the card's slot, widens inside the focus filter while preserving `variantGroup` / `carry_march` exclusion, and no-ops if nothing is legal. Departing movements release their group and increment `bellwork-swap-counts` (capped at 5; draw weight `1 / (1 + min(count, 5))`).
 - **Verification:** `npm run check` passes (58 movements, 58 on the rig, 5 variant groups, 0 warnings); `node scripts/sim-circuit.mjs` passes all invariants (56,000 empty-count + 56,000 hostile-count draws, 1,400 consecutive-day recency checks, 7-day vs 8-day cutoff, golden fixture, 2,000-seed weight bias, and swap invariants); `npm run build` updated `index.html` and `contact.html`; phone smoke checks passed at 375px and 390px with zero console errors.
-- Copied locked v1.0 plan into [proposals/vision-batch-3.md](./proposals/vision-batch-3.md). Opened [PR #22](https://github.com/jojo-512/bellwork/pull/22) on `cursor/batch-3-workout-picker-3e31`; not merged.
+- Copied locked v1.0 plan into [proposals/vision-batch-3.md](./proposals/vision-batch-3.md). Opened [PR #22](https://github.com/jojo-512/bellwork/pull/22) on `cursor/batch-3-workout-picker-3e31`. Merged to `main` at `ecc7f04`.
 
 ## Earlier (2026-11-23, Cursor — delete the legacy renderer)
 
@@ -310,7 +318,7 @@ Where we left off. Any agent (Cursor or Claude) updates this file at the end of 
 
 ## Open questions
 
-- None on product scope. No movement is `pending`. The open calls are the ones in Next: phone review of Vision Batch 3 PR A, the Canvas layout pick for PR B, and the thruster / lateral lunge + press follow-up.
+- None on product scope. No movement is `pending`. The open calls are the ones in Next: Vision Batch 4 (13-week dot grid), the thruster / lateral lunge + press follow-up, and the real-gym battery/heat check.
 
 ## Pointers
 
