@@ -672,6 +672,9 @@ export default function Bellwork() {
   const [hydrated, setHydrated] = useState(false);
   const [approved, setApproved] = useState([]);
   const [frozenIds, setFrozenIds] = useState(null);
+  // Which in-workout cards are open. Only consulted while the clock is in
+  // progress; Finish and Reset clear it so the next START begins collapsed.
+  const [openCards, setOpenCards] = useState(() => new Set());
   const savedRef = useRef(false);
   const circuitTopRef = useRef(null);
   const roundsRef = useRef(0);
@@ -964,6 +967,7 @@ export default function Bellwork() {
     beeped0Ref.current = false;
     // Freeze today's five so approving a pending mid-run can't reshuffle them.
     setFrozenIds(baseCircuit.map((e) => e.id));
+    setOpenCards(new Set());
     setStarted(true);
     setEndAt(Date.now() + secondsRef.current * 1000);
     setRunning(true);
@@ -984,6 +988,7 @@ export default function Bellwork() {
   const finishNow = () => {
     setEndAt(null);
     setRunning(false);
+    setOpenCards(new Set());
     setFinished(true);
   };
 
@@ -993,6 +998,7 @@ export default function Bellwork() {
     setEndAt(null);
     setStarted(false);
     setFinished(false);
+    setOpenCards(new Set());
     setFrozenIds(null);
     savedRef.current = false;
     beeped60Ref.current = false;
@@ -1016,6 +1022,15 @@ export default function Bellwork() {
   const newPr = finished && rounds > 0 && rounds > prBefore;
   const lastSessions = [...sessions].slice(-3).reverse();
   const displayFont = "'Big Shoulders Display', 'Arial Narrow', sans-serif";
+  const compact = started && !finished;
+  const toggleCard = (idx) => {
+    setOpenCards((prev) => {
+      const next = new Set(prev);
+      if (next.has(idx)) next.delete(idx);
+      else next.add(idx);
+      return next;
+    });
+  };
 
   return (
     <div style={{
@@ -1026,7 +1041,7 @@ export default function Bellwork() {
       <style>{`
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         button { font-family: inherit; cursor: pointer; }
-        button:focus-visible { outline: 2px solid ${COLORS.chalk}; outline-offset: 2px; }
+        button:focus-visible, .card-toggle:focus-visible { outline: 2px solid ${COLORS.chalk}; outline-offset: 2px; }
         @keyframes pulseAccent { 0%,100% { opacity: 1 } 50% { opacity: .55 } }
       `}</style>
 
@@ -1168,61 +1183,162 @@ export default function Bellwork() {
           </div>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: compact ? 8 : 12 }}>
           {circuit.map((ex, i) => {
             const exColor = FOCUS_META[ex.tags.find((t) => focus.includes(t)) || ex.tags[0]].color;
-            return (
-              <div key={ex.id + i} style={{
-                background: COLORS.panel, border: `1px solid ${COLORS.panelEdge}`,
-                borderRadius: 14, padding: 14,
-              }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
-                  <div style={{ fontFamily: displayFont, fontWeight: 800, fontSize: 21, letterSpacing: "0.03em", textTransform: "uppercase" }}>
-                    {ex.name}
+            const expanded = openCards.has(i);
+            const showDetail = !compact || expanded;
+            const figures = showDetail && ex.rig ? (
+              <div style={{ display: "flex", gap: 10, marginTop: compact ? 10 : 0 }}>
+                {rigViews(ex).map((view, _, all) => (
+                  <div key={view} style={{ flex: all.length > 1 ? 1 : "0 1 62%", margin: all.length > 1 ? 0 : "0 auto", background: COLORS.bg, border: `1px solid ${COLORS.panelEdge}`, borderRadius: 10, overflow: "hidden" }}>
+                    <div style={{ textAlign: "center", color: COLORS.chalkDim, fontSize: 11, fontWeight: 600, letterSpacing: "0.18em", paddingTop: 6, textTransform: "uppercase" }}>{VIEW_LABELS[view]}</div>
+                    <RigFigure ex={ex} view={view} color={exColor} animate={!reduced} />
                   </div>
-                  <div style={{ color: exColor, fontWeight: 700, fontSize: 21, whiteSpace: "nowrap" }}>
-                    {ex.reps}
+                ))}
+              </div>
+            ) : null;
+            if (!compact) {
+              return (
+                <div key={ex.id + i} style={{
+                  background: COLORS.panel, border: `1px solid ${COLORS.panelEdge}`,
+                  borderRadius: 14, padding: 14,
+                }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
+                    <div style={{ fontFamily: displayFont, fontWeight: 800, fontSize: 21, letterSpacing: "0.03em", textTransform: "uppercase" }}>
+                      {ex.name}
+                    </div>
+                    <div style={{ color: exColor, fontWeight: 700, fontSize: 21, whiteSpace: "nowrap" }}>
+                      {ex.reps}
+                    </div>
                   </div>
-                </div>
-                <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 4, marginBottom: 10, flexWrap: "wrap" }}>
-                  <span style={{ color: COLORS.chalkDim, fontSize: 14, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" }}>
-                    {ex.pattern}
-                  </span>
-                  {ex.twoBell && (
-                    <span style={{
-                      border: `1px solid ${COLORS.chalkDim}`, color: COLORS.chalkDim,
-                      borderRadius: 999, padding: "2px 10px", fontSize: 13.5, fontWeight: 600,
-                    }}>
-                      2 bells optional
+                  <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 4, marginBottom: 10, flexWrap: "wrap" }}>
+                    <span style={{ color: COLORS.chalkDim, fontSize: 14, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" }}>
+                      {ex.pattern}
                     </span>
-                  )}
+                    {ex.twoBell && (
+                      <span style={{
+                        border: `1px solid ${COLORS.chalkDim}`, color: COLORS.chalkDim,
+                        borderRadius: 999, padding: "2px 10px", fontSize: 13.5, fontWeight: 600,
+                      }}>
+                        2 bells optional
+                      </span>
+                    )}
+                  </div>
+                  {figures}
+                  <div style={{ fontSize: 17, lineHeight: 1.5, marginTop: 10, color: COLORS.chalk }}>
+                    {ex.cue}
+                  </div>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 10, marginTop: 6 }}>
+                    <div style={{ fontSize: 16, lineHeight: 1.5, color: COLORS.chalkDim }}>
+                      <span style={{ fontWeight: 600 }}>Grip:</span> {ex.grip}
+                    </div>
+                    <button onClick={() => swapExercise(i)}
+                      style={{
+                        background: "transparent", border: "none", color: COLORS.chalkDim,
+                        fontSize: 14, fontWeight: 600, textDecoration: "underline",
+                        textUnderlineOffset: 3, padding: 2, whiteSpace: "nowrap",
+                      }}>
+                      Swap
+                    </button>
+                  </div>
                 </div>
-                {ex.rig ? (
-                  <div style={{ display: "flex", gap: 10 }}>
-                    {rigViews(ex).map((view, _, all) => (
-                      <div key={view} style={{ flex: all.length > 1 ? 1 : "0 1 62%", margin: all.length > 1 ? 0 : "0 auto", background: COLORS.bg, border: `1px solid ${COLORS.panelEdge}`, borderRadius: 10, overflow: "hidden" }}>
-                        <div style={{ textAlign: "center", color: COLORS.chalkDim, fontSize: 11, fontWeight: 600, letterSpacing: "0.18em", paddingTop: 6, textTransform: "uppercase" }}>{VIEW_LABELS[view]}</div>
-                        <RigFigure ex={ex} view={view} color={exColor} animate={!reduced} />
+              );
+            }
+            return (
+              <div
+                key={ex.id + i}
+                className="card-toggle"
+                role="button"
+                tabIndex={0}
+                aria-expanded={expanded}
+                onClick={() => toggleCard(i)}
+                onKeyDown={(e) => {
+                  if (e.target !== e.currentTarget) return;
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    toggleCard(i);
+                  }
+                }}
+                style={{
+                  background: COLORS.panel,
+                  border: `1px solid ${expanded ? exColor : COLORS.panelEdge}`,
+                  borderRadius: 14,
+                  padding: "10px 12px",
+                  cursor: "pointer",
+                }}
+              >
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div style={{ display: "flex", alignItems: "flex-start", gap: 6, minWidth: 0 }}>
+                      <svg
+                        width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"
+                        style={{
+                          flexShrink: 0, marginTop: 4, color: COLORS.chalkDim,
+                          transform: expanded ? "rotate(90deg)" : "rotate(0deg)",
+                          transition: "transform .15s ease",
+                        }}
+                      >
+                        <path d="M4.2 2.2 L8.1 6 L4.2 9.8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                      <div style={{
+                        fontFamily: displayFont, fontWeight: 800, fontSize: 19, letterSpacing: "0.03em",
+                        textTransform: "uppercase", lineHeight: 1.08, minWidth: 0, flex: 1,
+                        overflowWrap: "break-word",
+                      }}>
+                        {ex.name}
                       </div>
-                    ))}
-                  </div>
-                ) : null}
-                <div style={{ fontSize: 17, lineHeight: 1.5, marginTop: 10, color: COLORS.chalk }}>
-                  {ex.cue}
-                </div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 10, marginTop: 6 }}>
-                  <div style={{ fontSize: 16, lineHeight: 1.5, color: COLORS.chalkDim }}>
-                    <span style={{ fontWeight: 600 }}>Grip:</span> {ex.grip}
-                  </div>
-                  <button onClick={() => swapExercise(i)}
-                    style={{
-                      background: "transparent", border: "none", color: COLORS.chalkDim,
-                      fontSize: 14, fontWeight: 600, textDecoration: "underline",
-                      textUnderlineOffset: 3, padding: 2, whiteSpace: "nowrap",
+                    </div>
+                    <div style={{
+                      display: "flex", gap: 8, alignItems: "center", marginTop: 4,
+                      flexWrap: "wrap", paddingLeft: 18,
                     }}>
-                    Swap
-                  </button>
+                      <span style={{ color: COLORS.chalkDim, fontSize: 13, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" }}>
+                        {ex.pattern}
+                      </span>
+                      {ex.twoBell && (
+                        <span style={{
+                          border: `1px solid ${COLORS.chalkDim}`, color: COLORS.chalkDim,
+                          borderRadius: 999, padding: "2px 10px", fontSize: 13, fontWeight: 600,
+                        }}>
+                          2 bells optional
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6, flexShrink: 0 }}>
+                    <div style={{ color: exColor, fontWeight: 700, fontSize: 18, whiteSpace: "nowrap", lineHeight: 1.1 }}>
+                      {ex.reps}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); swapExercise(i); }}
+                      style={{
+                        background: "rgba(239,235,226,0.08)",
+                        border: `1px solid ${COLORS.panelEdge}`,
+                        color: COLORS.chalk,
+                        borderRadius: 6,
+                        padding: "10px 14px",
+                        fontSize: 15,
+                        fontWeight: 700,
+                        whiteSpace: "nowrap",
+                        lineHeight: 1,
+                      }}>
+                      Swap
+                    </button>
+                  </div>
                 </div>
+                {expanded && (
+                  <>
+                    {figures}
+                    <div style={{ fontSize: 17, lineHeight: 1.5, marginTop: 10, color: COLORS.chalk }}>
+                      {ex.cue}
+                    </div>
+                    <div style={{ fontSize: 16, lineHeight: 1.5, marginTop: 6, color: COLORS.chalkDim }}>
+                      <span style={{ fontWeight: 600 }}>Grip:</span> {ex.grip}
+                    </div>
+                  </>
+                )}
               </div>
             );
           })}
