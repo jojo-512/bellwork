@@ -4,7 +4,7 @@ Where we left off. Any agent (Cursor or Claude) updates this file at the end of 
 
 ## Next
 
-0. **Vision Batch 3 PR B (compact in-workout cards) is up for review.** Joe picked Option C (pill-action card) from the 375px mockup. Cards collapse while `started && !finished` (paused stays compact) and open one at a time on a tap. Do not merge until Joe says so. Plan: [proposals/vision-batch-3.md](./proposals/vision-batch-3.md) D11.
+0. **Vision Batch 3 PR B (compact in-workout cards) is up for review.** Joe picked Option C (pill-action card) from the 375px mockup. Cards collapse while `started && !finished` (paused stays compact) and open one at a time on a tap. Open on [PR #23](https://github.com/jojo-512/bellwork/pull/23) (`cursor/compact-in-workout-cards-1403`). Do not merge until Joe says so. Plan: [proposals/vision-batch-3.md](./proposals/vision-batch-3.md) D11.
 1. **For Joe: thruster and lateral lunge + press.** Both still tip the forearm back about 16 degrees on the way down. Decide whether that fix rides with the next review or waits. The approved overhead press is the form to match.
 2. **Battery and heat.** Still the open item in [punchlist.md](./punchlist.md). Needs a real gym session with the rig figures on screen, including time in the Library. Compact cards unmount those canvases while the clock runs; that does not close this item.
 3. Keep dropping gym bugs into [punchlist.md](./punchlist.md).
@@ -15,7 +15,7 @@ Where we left off. Any agent (Cursor or Claude) updates this file at the end of 
 - Joe picked Option C (pill-action card). While the clock is in progress, including paused, each card is a header only: disclosure chevron, name, pattern, 2-bell badge, reps, and a bordered Swap chip. Figures, cue, and grip mount only on the cards that are open. A tap toggles that card. Swap does not. Finish and Reset clear the open set, so the next START begins with all five collapsed. Before START and after Finish, cards are the full layout from before this PR.
 - `npm run check` and `node scripts/sim-circuit.mjs` still pass. `npm run build` refreshed `index.html`. `contact.html` rebuilt to the same bytes, because the contact sheet does not render workout cards.
 - Phone smoke at 375×812 and 390×844, zero console errors. Pre-start is the full cards (10 canvases). START collapses all five and mounts 0 canvases. `Overhead tricep extension` and `Gorilla row + sumo deadlift` stay clear of the reps and the Swap chip. Swap on a collapsed card changes the movement and stays collapsed. Opening one card mounts its figures, cue, and grip; the other four stay collapsed. Swap on an open card does not close it. A second tap returns to 0 canvases. Pause stays compact. Finish restores the five full cards. Library still says 58 movements, with the side/front toggle.
-- PR B is open for review. Not merged. Pushing `main` would deploy.
+- Opened [PR #23](https://github.com/jojo-512/bellwork/pull/23) on `cursor/compact-in-workout-cards-1403`. Not merged. Pushing `main` would deploy.
 
 ## Earlier (2026-11-25, Cursor — Vision Batch 3 PR A: workout picker)
 
