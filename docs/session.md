@@ -4,7 +4,7 @@ Where we left off. Any agent (Cursor or Claude) updates this file at the end of 
 
 ## Next
 
-0. **Vision Batch 3 PR B (compact in-workout cards) is up for review.** Joe picked Option C (pill-action card) from the 375px mockup. Cards collapse while `started && !finished` (paused stays compact) and open one at a time on a tap. Open on [PR #23](https://github.com/jojo-512/bellwork/pull/23) (`cursor/compact-in-workout-cards-1403`). Do not merge until Joe says so. Plan: [proposals/vision-batch-3.md](./proposals/vision-batch-3.md) D11.
+0. **Vision Batch 4 (13-week dot grid).** Vision Batch 3 ([PR #22](https://github.com/jojo-512/bellwork/pull/22) picker + [PR #23](https://github.com/jojo-512/bellwork/pull/23) compact in-workout cards) is shipped to `main`. Next roadmap batch in [vision-roadmap.md](./vision-roadmap.md) is the 13-week dot grid.
 1. **For Joe: thruster and lateral lunge + press.** Both still tip the forearm back about 16 degrees on the way down. Decide whether that fix rides with the next review or waits. The approved overhead press is the form to match.
 2. **Battery and heat.** Still the open item in [punchlist.md](./punchlist.md). Needs a real gym session with the rig figures on screen, including time in the Library. Compact cards unmount those canvases while the clock runs; that does not close this item.
 3. Keep dropping gym bugs into [punchlist.md](./punchlist.md).
@@ -13,9 +13,10 @@ Where we left off. Any agent (Cursor or Claude) updates this file at the end of 
 
 - [PR #22](https://github.com/jojo-512/bellwork/pull/22) (workout picker) merged to `main` at `ecc7f04`. This branch starts there. Picker logic, `movements.js`, `rig.js`, `blocks.js`, and the Library view were not changed.
 - Joe picked Option C (pill-action card). While the clock is in progress, including paused, each card is a header only: disclosure chevron, name, pattern, 2-bell badge, reps, and a bordered Swap chip. Figures, cue, and grip mount only on the cards that are open. A tap toggles that card. Swap does not. Finish and Reset clear the open set, so the next START begins with all five collapsed. Before START and after Finish, cards are the full layout from before this PR.
+- Added `vercel.json` (`{ "outputDirectory": "." }`) so Cursor App publishing serves the repo root alongside GitHub Pages.
 - `npm run check` and `node scripts/sim-circuit.mjs` still pass. `npm run build` refreshed `index.html`. `contact.html` rebuilt to the same bytes, because the contact sheet does not render workout cards.
 - Phone smoke at 375×812 and 390×844, zero console errors. Pre-start is the full cards (10 canvases). START collapses all five and mounts 0 canvases. `Overhead tricep extension` and `Gorilla row + sumo deadlift` stay clear of the reps and the Swap chip. Swap on a collapsed card changes the movement and stays collapsed. Opening one card mounts its figures, cue, and grip; the other four stay collapsed. Swap on an open card does not close it. A second tap returns to 0 canvases. Pause stays compact. Finish restores the five full cards. Library still says 58 movements, with the side/front toggle.
-- Opened [PR #23](https://github.com/jojo-512/bellwork/pull/23) on `cursor/compact-in-workout-cards-1403`. Not merged. Pushing `main` would deploy.
+- Opened [PR #23](https://github.com/jojo-512/bellwork/pull/23) on `cursor/compact-in-workout-cards-1403`. Joe tested the live preview and gave the go-ahead to merge and deploy to `main`.
 
 ## Earlier (2026-11-25, Cursor — Vision Batch 3 PR A: workout picker)
 
@@ -317,7 +318,7 @@ Where we left off. Any agent (Cursor or Claude) updates this file at the end of 
 
 ## Open questions
 
-- None on product scope. No movement is `pending`. The open calls are the ones in Next: phone review of Vision Batch 3 PR A, the Canvas layout pick for PR B, and the thruster / lateral lunge + press follow-up.
+- None on product scope. No movement is `pending`. The open calls are the ones in Next: Vision Batch 4 (13-week dot grid), the thruster / lateral lunge + press follow-up, and the real-gym battery/heat check.
 
 ## Pointers
 
