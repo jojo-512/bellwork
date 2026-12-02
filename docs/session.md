@@ -9,14 +9,22 @@ Where we left off. Any agent (Cursor or Claude) updates this file at the end of 
 2. **Battery and heat.** Still the open item in [punchlist.md](./punchlist.md). Needs a real gym session with the rig figures on screen, including time in the Library. Compact cards unmount those canvases while the clock runs; that does not close this item.
 3. Keep dropping gym bugs into [punchlist.md](./punchlist.md).
 
-## Last session (2026-11-30, Cursor — Vision Batch 3 PR B: compact cards)
+## Last session (2026-12-01, Cursor — docs refresh after Vision Batch 3)
+
+- Docs only. No app code. v1.2 decisions unchanged.
+- `docs/vision-roadmap.md`: status line, §7, §9 (swap counts), §10, §11, §12, and the changelog now record Vision Batch 3 as shipped on 2026-11-30. PR #22 (`ecc7f04`) is the five-slot template, 7-day recency exclusion and `exerciseIds`, `carry_march`, and swap-in-slot plus swap counts. PR #23 (`27658a0`) is Option C pill-action compact cards and `vercel.json`. Pool growth is safe with Batch 3 in. Batch 4 (13-week dot grid) is the last remaining Phase 1 feature batch.
+- `BACKLOG.md`: slot template checked off (PR #22), Batch 2 marked shipped 2026-09-30, compact in-workout mode checked off (PR #23). A note at the top points at `docs/vision-roadmap.md` as the live roadmap. Focus rotation is cut. The service worker stays parked past Phase 1.
+- PR #23 merged to `main` at `27658a0`. That SHA is now on the 2026-11-30 entry below.
+- Opened [PR #24](https://github.com/jojo-512/bellwork/pull/24) on `cursor/docs-batch-3-shipped-0896`. Docs only. Left unmerged.
+
+## Earlier (2026-11-30, Cursor — Vision Batch 3 PR B: compact cards)
 
 - [PR #22](https://github.com/jojo-512/bellwork/pull/22) (workout picker) merged to `main` at `ecc7f04`. This branch starts there. Picker logic, `movements.js`, `rig.js`, `blocks.js`, and the Library view were not changed.
 - Joe picked Option C (pill-action card). While the clock is in progress, including paused, each card is a header only: disclosure chevron, name, pattern, 2-bell badge, reps, and a bordered Swap chip. Figures, cue, and grip mount only on the cards that are open. A tap toggles that card. Swap does not. Finish and Reset clear the open set, so the next START begins with all five collapsed. Before START and after Finish, cards are the full layout from before this PR.
 - Added `vercel.json` (`{ "outputDirectory": "." }`) so Cursor App publishing serves the repo root alongside GitHub Pages.
 - `npm run check` and `node scripts/sim-circuit.mjs` still pass. `npm run build` refreshed `index.html`. `contact.html` rebuilt to the same bytes, because the contact sheet does not render workout cards.
 - Phone smoke at 375×812 and 390×844, zero console errors. Pre-start is the full cards (10 canvases). START collapses all five and mounts 0 canvases. `Overhead tricep extension` and `Gorilla row + sumo deadlift` stay clear of the reps and the Swap chip. Swap on a collapsed card changes the movement and stays collapsed. Opening one card mounts its figures, cue, and grip; the other four stay collapsed. Swap on an open card does not close it. A second tap returns to 0 canvases. Pause stays compact. Finish restores the five full cards. Library still says 58 movements, with the side/front toggle.
-- Opened [PR #23](https://github.com/jojo-512/bellwork/pull/23) on `cursor/compact-in-workout-cards-1403`. Joe tested the live preview and gave the go-ahead to merge and deploy to `main`.
+- Opened [PR #23](https://github.com/jojo-512/bellwork/pull/23) on `cursor/compact-in-workout-cards-1403`. Joe tested the live preview and gave the go-ahead to merge and deploy to `main`. Merged to `main` at `27658a0`.
 
 ## Earlier (2026-11-25, Cursor — Vision Batch 3 PR A: workout picker)
 

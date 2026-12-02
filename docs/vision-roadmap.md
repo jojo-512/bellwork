@@ -1,6 +1,6 @@
 # Bellwork — vision and roadmap
 
-Status: v1.2 decisions unchanged · refreshed 2026-11-23 · Batch 1 shipped 2026-09-23 · Batch 2 shipped 2026-09-30 · all 58 on the rig, old stick figure removed — live at https://jojo-512.github.io/bellwork/
+Status: v1.2 decisions unchanged · refreshed 2026-12-01 · Batch 1 shipped 2026-09-23 · Batch 2 shipped 2026-09-30 · Batch 3 shipped 2026-11-30 (PR #22 `ecc7f04`, PR #23 `27658a0`) · Batch 4 (13-week dot grid) is the last Phase 1 feature batch · all 58 on the rig, old stick figure removed — live at https://jojo-512.github.io/bellwork/
 Live: https://jojo-512.github.io/bellwork/ · Repo: https://github.com/jojo-512/bellwork
 Also see: [session.md](./session.md) (left off / next) · [punchlist.md](./punchlist.md) (small bugs) · [batch-2-plan.md](./batch-2-plan.md) · repo `BACKLOG.md` (feature batches)
 
@@ -285,16 +285,20 @@ That is why the canon pass happened. Where those gaps stand now:
 2. **Complex has a carry and one anti-lean** (halo + suitcase march). It still has no
    Anti-extension and no Anti-rotation.
 3. **Carry exists as a pattern.** Marches and carries both stay, and a circuit still should not
-   contain both. That rule is unchanged.
+   contain both. That rule is unchanged. It is now enforced: the five carries and marches share
+   `variantGroup: "carry_march"` (PR #22).
 4. **Knee-dominant is deeper than it was** (Standard squat 3 and lunge 4, against 7 hinges) and
    still the thin side. Front rack squat, split squat, and overhead lunge are in the data, on the rig.
 5. **Unilateral and bottoms-up** are still where a light bell gets hard (section 4). Bottoms-up
    press is in Complex. Half get-up is still not in the pool. Full get-up stays out.
 
-Batch 3, the five-slot template, is what makes further growth safe. Its old blocker is gone:
-nothing is pending, and a Complex pull slot can draw more than renegade. The template itself is
-unbuilt. The remaining figures are done. Whether to plan Batch 3 next is in `session.md`.
-Five slots stays the number.
+Batch 3 shipped on 2026-11-30, and it is what makes further growth safe. Nothing is pending, and
+a Complex pull slot can draw more than renegade. The five-slot template, 7-day recency exclusion
+plus `exerciseIds`, the `carry_march` variant group, and swap-in-slot plus swap counts shipped in
+[PR #22](https://github.com/jojo-512/bellwork/pull/22) (`ecc7f04`). Compact in-workout cards
+shipped in [PR #23](https://github.com/jojo-512/bellwork/pull/23) (`27658a0`). The figures are
+done. Five slots stays the number. Pool growth is safe with Batch 3 in. Batch 4 (the 13-week dot
+grid) is the last remaining Phase 1 feature batch. What to build next is in `session.md`.
 
 ### The canon list, with authoring cost
 
@@ -326,11 +330,11 @@ vocabulary covers (`S_HINGE`, `S_RACK`, `S_OH`, `S_GOBLET`, `S_SQUAT`, `S_RACKSQ
   chains. Complex still has no Anti-extension or Anti-rotation chain.
 
 **The risk of a big pool, since "more the better."** Past a point, every movement is unfamiliar,
-and you end up reading cue text instead of training. Three things already on the roadmap defuse
-that: the slot template keeps coverage regardless of size, variant groups stop near-duplicates
-colliding, and preference weighting lets the pool grow while your *days* stay curated. So growth
-is safe — but it's safe *because* of Batch 3, which is an argument for not letting the pool run
-far ahead of it.
+and you end up reading cue text instead of training. Three things on the roadmap defuse that, and
+all three have shipped: the slot template keeps coverage regardless of size, variant groups stop
+near-duplicates colliding, and preference weighting lets the pool grow while your *days* stay
+curated. Pool growth is safe now that Batch 3 has shipped. Batch 4, the 13-week dot grid, is the
+last remaining Phase 1 feature batch. New movements can land before the grid.
 
 ---
 
@@ -449,6 +453,9 @@ movements without a taste signal and the average day gets *worse*.
 one." `swapExercise` picks a replacement into state that isn't even persisted. Persist a
 per-movement swap count and draw swapped-often movements less often — **no new UI at all.**
 
+**Shipped in Batch 3** (PR #22, `ecc7f04`). Swap counts persist, a swap stays in the card's
+slot, and the draw soft-weights movements that get swapped often. Still no new UI.
+
 Two honest problems:
 
 - **The signal is noisy.** A swap can mean "don't like it," but also "shoulder's tweaked" or
@@ -515,36 +522,45 @@ long after Batch 2 is done.*
 
 ### Batch 3 — Coverage and taste
 
-**Not started. Ready to plan.** Nothing is `pending`. Complex Pull is renegade, swing + high
-pull, and gorilla row + sumo, so a pull slot no longer collapses to renegade. The four items
-below are unchanged. The old figures are converted. Whether to start this batch is the
-call in `session.md`.
+**Shipped 2026-11-30.** [PR #22](https://github.com/jojo-512/bellwork/pull/22) (`ecc7f04`) and
+[PR #23](https://github.com/jojo-512/bellwork/pull/23) (`27658a0`). v1.2 decisions unchanged.
+The list is the record of what shipped. Pool growth is safe with this batch in.
 
 *A whole-body day is whole-body, it doesn't repeat itself, and it drifts toward what you like.*
 
-1. **Recency-aware picking** — exclude last session's movements from today's draw. The picker is
-   currently a pure function of (date, focus, mode, salt) with no memory, so two consecutive days
-   can legally repeat four of five movements. The log already stores the names. *New, not in
-   `BACKLOG.md`, cheapest real freshness win available.*
-2. **Slot template** — hinge, squat-or-lunge, push, pull, core, with a documented fallback.
-   Today's picker takes the first five unique patterns from ten labels, five of which are
-   core-only, so "full body" can legitimately return five core movements.
-3. **Swap-as-preference** — persist swap counts, soft-weight the draw.
-4. **Compact in-workout mode** — cards collapse to name and reps once the clock starts.
+1. **Recency-aware picking** — shipped in PR #22. Today's draw excludes the single latest logged
+   session when that session is dated strictly before today and falls within the last 7 calendar
+   days. Partials count. A same-day log is ignored. New sessions store `exerciseIds` next to
+   exercise names; older logs still resolve by name. A one-deep slot relaxes recency rather than
+   dropping the slot or breaking `variantGroup`.
+2. **Slot template** — shipped in PR #22. Hinge, squat-or-lunge, push, pull, core, with Carry
+   filed under core, and a documented fallback when a slot has no in-filter candidate. Cards
+   sort by slot. The five carries and marches (`suitcase_march`, `racked_march`, `halo_march`,
+   `clean_carry`, `snatch_oh_carry`) share `variantGroup: "carry_march"`, so a circuit never
+   draws a march and a carry together.
+3. **Swap-as-preference** — shipped in PR #22. A swap stays in the card's slot. Swap counts
+   persist and soft-weight the draw, capped at 5. Preference reorders within a slot; it never
+   removes the slot.
+4. **Compact in-workout mode** — shipped in PR #23. Option C, pill-action. While the clock is in
+   progress, including paused, each card is a header: name, pattern, 2-bell badge, reps, and
+   Swap. Figures, cue, and grip mount only on a card that is open. PR #23 also added
+   `vercel.json` so the Cursor App preview serves the repo root.
 
-The Batch 2 precondition is met. Complex Pull is no longer only `renegade`.
+The Batch 2 precondition was already met: Complex Pull is renegade, swing + high pull, and
+gorilla row + sumo, so a pull slot does not collapse to renegade.
 
 ### Batch 4 — See the 90 days
 
+**Not started. The last remaining Phase 1 feature batch.**
+
 1. **13-week dot grid.** Just the grid. Weight and rounds are already in the log; charts can wait.
 
-**Not started.** Batch 1 has shipped, so the data reason to wait is gone. Still last: the grid is
-more useful after Batch 3, and it has not been built.
+Batch 3 has shipped, so the grid no longer waits on coverage. It has not been built.
 
 ### Cut and parked
 
-- **Focus rotation default** (`BACKLOG.md` Batch 2) — **cut.** If the slot template works, every
-  full-body day already covers everything.
+- **Focus rotation default** (`BACKLOG.md` Batch 2) — **cut.** The slot template shipped in
+  Batch 3, so every full-body day already covers everything.
 - **Service worker** (`BACKLOG.md` Batch 3) — **parked past Phase 1.** On GitHub Pages it's the
   classic way to ship a fix and have your phone keep running last week's build.
 - **Full Turkish get-up** — half get-up only; one rep of the full version runs 30–60 seconds.
@@ -563,17 +579,18 @@ more useful after Batch 3, and it has not been built.
 - **No 2-bell toggle.** Badge stays. Decided.
 - **No framework, router, or state library.** Single-file build is why deploy is one push.
 - **No streaks, badges, or notifications.** The dot grid is evidence, not a motivation system.
-- **Don't let the pool outrun Batch 3.** Growth is safe *because* of the slot template, variant
-  groups, and preference weighting. Variant groups shipped. The slot template and preference
-  weighting have not. Batch 3 is unbuilt; see section 10.
+- **Pool growth is safe now that Batch 3 has shipped.** The slot template keeps coverage
+  regardless of pool size, variant groups (including `carry_march`) stop near-duplicates
+  colliding, and swap-count weighting lets the pool grow while days stay curated. See section
+  10. Batch 4, the 13-week dot grid, is the last remaining Phase 1 feature batch.
 
 ---
 
 ## 12. Open questions
 
-None on product scope. Batch 1 and Batch 2 have shipped. v1.2 decisions below stand. Sequencing
-calls (the remaining rig figures, the two press follow-ups, and whether Batch 3 waits) live in
-[`session.md`](./session.md). They do not reopen this list.
+None on product scope. Batches 1, 2, and 3 have shipped. v1.2 decisions below stand. What is
+left in Phase 1 is Batch 4 (the 13-week dot grid), plus the two press follow-ups. Those calls
+live in [`session.md`](./session.md). They do not reopen this list.
 
 ### Decided
 
@@ -597,6 +614,11 @@ calls (the remaining rig figures, the two press follow-ups, and whether Batch 3 
 
 ## Changelog
 
+- **2026-12-01** — Vision Batch 3 marked shipped (it landed 2026-11-30). v1.2 decisions
+  unchanged. PR #22 (`ecc7f04`): five-slot coverage template, 7-day recency exclusion and
+  `exerciseIds`, `carry_march` variant group, swap-in-slot and swap counts. PR #23 (`27658a0`):
+  Option C pill-action compact in-workout cards, plus `vercel.json`. Pool growth is safe with
+  Batch 3 in. Batch 4 (13-week dot grid) is the last remaining Phase 1 feature batch.
 - **2026-11-23** — All 58 movements are on the rig. The old stick-figure renderer is deleted. v1.2 decisions unchanged. Pool membership is the same as the 2026-11-19 count.
 - **2026-11-19 status refresh** — v1.2 decisions unchanged. Counts and batch status brought up to
   `9e4ba0c`: 58 movements, 38 on the rig, every Complex and dual-pool movement converted, 20
