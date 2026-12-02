@@ -15,7 +15,7 @@ Where we left off. Any agent (Cursor or Claude) updates this file at the end of 
 - `docs/vision-roadmap.md`: status line, §7, §9 (swap counts), §10, §11, §12, and the changelog now record Vision Batch 3 as shipped on 2026-11-30. PR #22 (`ecc7f04`) is the five-slot template, 7-day recency exclusion and `exerciseIds`, `carry_march`, and swap-in-slot plus swap counts. PR #23 (`27658a0`) is Option C pill-action compact cards and `vercel.json`. Pool growth is safe with Batch 3 in. Batch 4 (13-week dot grid) is the last remaining Phase 1 feature batch.
 - `BACKLOG.md`: slot template checked off (PR #22), Batch 2 marked shipped 2026-09-30, compact in-workout mode checked off (PR #23). A note at the top points at `docs/vision-roadmap.md` as the live roadmap. Focus rotation is cut. The service worker stays parked past Phase 1.
 - PR #23 merged to `main` at `27658a0`. That SHA is now on the 2026-11-30 entry below.
-- Opened this docs-only refresh on `cursor/docs-batch-3-shipped-0896`. PR link lands in the follow-up commit once the pull request is open.
+- Opened [PR #24](https://github.com/jojo-512/bellwork/pull/24) on `cursor/docs-batch-3-shipped-0896`. Docs only. Left unmerged.
 
 ## Earlier (2026-11-30, Cursor — Vision Batch 3 PR B: compact cards)
 
